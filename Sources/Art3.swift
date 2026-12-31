@@ -41,7 +41,7 @@ extension Art {
         let bl: [(Double, Double, Double)] = [(12, 0, 9), (30, -16, 8), (47, -31, 7.4), (56, -12, 7), (70, -36, 7.6), (82, -22, 8.6), (99, -31, 7), (96, -5, 7.4), (118, -18, 7.6), (133, -38, 8.4), (126, -4, 6), (150, -31, 7), (164, -16, 8), (187, -34, 8.2), (158, -43, 5.6), (184, -8, 7), (206, -16, 6.4), (224, -24, 7.6), (236, -9, 7.4), (256, -10, 6), (38, 0, 6)]
         for (j, b) in bl.enumerated() { bloom(i, b.0, b.1, b.2, Double(j) * 0.9, j) }
         for (x, y) in [(40.0, -44.0), (58, -26), (110, -37), (142, -50), (172, -26), (198, -42), (244, -33), (268, -10), (214, -30), (88, -14), (146, -9), (18, -14)] { i.f(oval(x, y + 1.6, 1.3, 1.2), 0x7A2A36); i.v(oval(x, y, 1.9, 2.4), [0xF9A3BC, 0xDB3F70]) }
-        for (x, y) in [(76.0, -4.0), (172, -4)] { i.l(x, y, x, y + 7, 0xC8241F, 0.5); i.at(x, y + 6.4, 1) { i.v(i.r(-4, 0, 8, 11.6, 0.8), [0xE5382F, 0xA81A18]); i.f("M-4 0 L4 0 L0 4.4 Z", 0xC02620); i.s("M-4 0 L0 4.4 L4 0", 0xF2C94C, 0.4); i.f(oval(0, 5.6, 1.9, 1.9), 0xF7D25A); i.text("福", 0, 5.6, 2.6, 0xB01F1A); i.l(0, 11.6, 0, 15, 0xF2C94C, 0.8) } }
+        for (x, y) in [(76.0, -4.0), (172, -4)] { i.l(x, y - 2.6, x, y + 7, 0xC8241F, 0.5); i.at(x, y + 6.4, 1) { i.v(i.r(-4, 0, 8, 11.6, 0.8), [0xE5382F, 0xA81A18]); i.f("M-4 0 L4 0 L0 4.4 Z", 0xC02620); i.s("M-4 0 L0 4.4 L4 0", 0xF2C94C, 0.4); i.f(oval(0, 5.6, 1.9, 1.9), 0xF7D25A); i.text("福", 0, 5.6, 2.6, 0xB01F1A); i.l(0, 11.6, 0, 15, 0xF2C94C, 0.8) } }
     }
 
     // MARK: Đà Nẵng về đêm
@@ -134,7 +134,8 @@ enum ArtSheet {
 /// Bảng hình thử của cả cảnh, vẽ ra tệp nên không cần mở dock.
 enum SceneSheet {
     @MainActor static func write(_ path: String, _ t: Double, _ ids: [ThemeID]) {
-        let v = VStack(spacing: 6) { ForEach(ids) { id in Scene(theme: Theme.all[id]!, w: Double(ProcessInfo.processInfo.environment["BEN_W"] ?? "") ?? 1720, h: 54, k: 0.76, t: t, cursor: 0.5, pull: 0.4, playing: true, cars: 8, groups: [60...900]) } }.padding(10).background(Color(hex: 0x7896AA))
+        let e = ProcessInfo.processInfo.environment
+        let v = VStack(spacing: 6) { ForEach(ids) { id in Scene(theme: Theme.all[id]!, w: Double(e["BEN_W"] ?? "") ?? 1720, h: Double(e["BEN_H"] ?? "") ?? 54, k: Double(e["BEN_K"] ?? "") ?? 0.76, x0: Double(e["BEN_X0"] ?? "") ?? 0, t: t, cursor: 0.5, pull: 0.4, playing: true, cars: 8, groups: [60...900]) } }.padding(10).background(Color(hex: 0x7896AA))
         let r = Snap(v, 2); if let c = r.cgImage { try? NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path)) }
     }
     @MainActor static func panel(_ path: String) {
