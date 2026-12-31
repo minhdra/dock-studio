@@ -68,7 +68,20 @@ enum SystemDock {
         let l = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
         barID = l.first { ($0[kCGWindowOwnerPID as String] as? Int32) == pid && ($0[kCGWindowLayer as String] as? Int) == Int(CGWindowLevelForKey(.dockWindow)) }?[kCGWindowNumber as String] as? CGWindowID ?? 0
     }
-    /// Dock cũ đang bị gọi lên, tức là Mission Control hoặc App Exposé đang mở.
+    /// Mission Control hoặc App Exposé đang mở. Dock cũ cũng hiện lên khi có app đòi chú ý, nên phải thấy thêm lớp phủ
+    /// kín màn hình của Mission Control, nếu không mỗi thông báo lại kéo cả dock lên theo.
+    static var overview: Bool {
+        barShowing && isOverview(CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? [], bar: barID, screens: NSScreen.screens.map(\.frame.size))
+    }
+    /// Lớp phủ do WindowManager dựng (đo trên macOS 27: lớp 19). Máy đời cũ thì do chính Dock dựng.
+    static func isOverview(_ list: [[String: Any]], bar: CGWindowID, screens: [CGSize]) -> Bool {
+        list.contains { w in
+            guard let n = w[kCGWindowOwnerName as String] as? String, n == "WindowManager" || n == "Dock", let l = w[kCGWindowLayer as String] as? Int, (1...20).contains(l),
+                  (w[kCGWindowNumber as String] as? NSNumber)?.uint32Value != bar, let b = w[kCGWindowBounds as String] as? NSDictionary, let f = CGRect(dictionaryRepresentation: b) else { return false }
+            return screens.contains { abs($0.width - f.width) < 2 && f.height > $0.height * 0.8 }
+        }
+    }
+    /// Thanh Dock cũ đang ở trên màn hình.
     static var barShowing: Bool {
         guard barID != 0 else { return false }
         var id: UnsafeRawPointer? = UnsafeRawPointer(bitPattern: UInt(barID))

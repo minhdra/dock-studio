@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var term: DispatchSourceSignal?
     /// Lúc nào cửa sổ của app cần dock hiện để xem kết quả: màn chào, chọn giao diện, sắp xếp tiện ích.
     /// Các mục khác không ép, để chọn Né hay Tự ẩn là thấy ngay dock ẩn đi.
+    private var barWas = false
     var windowOpen: Bool { welcome?.isVisible == true || settings?.isVisible == true && settings?.isMiniaturized == false && (pretendActive ?? NSApp.isActive) && (nav.tab == .look || nav.tab == .widgets) }
     private var pretendActive: Bool?       // chỉ dùng trong bài tự kiểm tra
 
@@ -100,7 +101,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if store.config.replaceDock, !SystemDock.isHidden, Date().timeIntervalSince(healed) > 30 { healed = Date(); SystemDock.hide() }
             SystemDock.findBar()
         }
-        every(0.2) { [weak self] in guard self?.fakeMouse == false else { return }; let o = SystemDock.barShowing; self?.docks.forEach { if $0.overview != o { $0.overview = o } } }
+        every(0.2) { [weak self] in guard self?.fakeMouse == false else { return }; let bar = SystemDock.barShowing, o = bar && SystemDock.overview
+            if bar, self?.barWas == false, !o { Apps.shared.readBadges() }; self?.barWas = bar      // có app đòi chú ý: đọc số ngay cho biểu tượng nhảy kịp
+            self?.docks.forEach { if $0.overview != o { $0.overview = o } } }
         every(2) { if self.uses(.system) { SystemStats.shared.tick() } }
         every(2) { if self.uses(.music), !self.fakeMouse || ProcessInfo.processInfo.environment["BEN_MEDIA"] == "nghe" { let a = CACurrentMediaTime(); Music.shared.listen(); if ProcessInfo.processInfo.environment["BEN_LOG"] != nil { print("NGHE", String(format: "%.2f ms", (CACurrentMediaTime() - a) * 1000), Music.shared.title, Music.shared.playing, Music.shared.source?.name ?? ""); fflush(stdout) } } }
         every(0.8) { if self.uses(.clipboard) { Clipboard.shared.tick() } }
@@ -323,6 +326,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     private func bellTest(_ c: DockController, _ check: (String, Bool) -> Void) {
         func f(_ a: [String: String], _ b: [String: String], _ skip: String = "") -> [String] { Bell.fresh(a, b) { $0 == skip } }
+        func win(_ n: String, _ l: Int, _ w: Double, _ h: Double, _ id: Int) -> [String: Any] { [kCGWindowOwnerName as String: n, kCGWindowLayer as String: l, kCGWindowNumber as String: id, kCGWindowBounds as String: ["X": 0, "Y": 0, "Width": w, "Height": h]] }
+        let sc = [CGSize(width: 1800, height: 1169)], bar = win("Dock", 20, 1800, 1169, 7), base = [bar, win("WindowManager", -2147483624, 1800, 1169, 8), win("Finder", 0, 1800, 1169, 9)]
+        check("app đòi chú ý không bị coi là Mission Control", !SystemDock.isOverview(base, bar: 7, screens: sc) && !SystemDock.isOverview(base + [win("WindowManager", 14, 1800, 134, 10)], bar: 7, screens: sc))
+        check("nhận ra Mission Control, cả kiểu máy đời cũ", SystemDock.isOverview(base + [win("WindowManager", 19, 1800, 1169, 10)], bar: 7, screens: sc) && SystemDock.isOverview(base + [win("Dock", 18, 1800, 1169, 11)], bar: 7, screens: sc))
         check("số tăng thì nhảy", f(["a": "1", "b": "2"], ["a": "2", "b": "2"]) == ["a"] && f([:], ["a": "1"]) == ["a"] && f([:], ["a": "•"]) == ["a"] && f(["a": "9"], ["a": "10"]) == ["a"])
         check("số giảm, giữ nguyên hoặc mất thì thôi", f(["a": "5", "b": "3", "c": "1"], ["a": "4", "b": "3"]).isEmpty && f(["a": "1.200"], ["a": "1.199"]).isEmpty)
         check("app đang dùng thì không nhảy", f(["a": "1"], ["a": "2"], "a").isEmpty)

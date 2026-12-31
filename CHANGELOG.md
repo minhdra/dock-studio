@@ -2,6 +2,12 @@
 
 Bản mới nhất ở trên cùng. Tải tại [trang phát hành](https://github.com/kiichingo/dock-studio/releases).
 
+## 1.2.2 (31/12/2026)
+
+- Dock đang ẩn mà có thông báo thì chỉ biểu tượng nhảy lên, dock vẫn ẩn.
+- Biểu tượng nhảy sớm hơn khi có thông báo.
+- Sửa nền dock bị hở ở mép, nhất là trên màn hình siêu rộng. Cảm ơn minhdra.
+
 ## 1.2.1 (31/12/2026)
 
 - Hỏi trước khi cập nhật, kèm ghi chú bản mới. Bấm một nút là tự cài.

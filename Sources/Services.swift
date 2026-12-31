@@ -109,7 +109,7 @@ import Observation
     }
     @ObservationIgnored private var reading = false
     /// Hỏi Dock macOS ở luồng khác: nếu nó trả lời chậm thì hoạt cảnh vẫn mượt.
-    private func readBadges() {
+    func readBadges() {
         guard !reading else { return }; reading = true
         DispatchQueue.global(qos: .utility).async { let r = Self.fetchBadges(); DispatchQueue.main.async { self.reading = false; if self.badgeTimer != nil, let r { self.took(r.0, r.1) } } }
     }

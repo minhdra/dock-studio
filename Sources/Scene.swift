@@ -26,7 +26,7 @@ struct Scene: Seen {
                     // Hoạ tiết đứng yên theo màn hình, chỉ khuôn dock nở ra nên không phải vẽ lại khi phóng to.
                     let tw = w > Self.small || x0 != 0 ? 3400.0 : Self.small
                     Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
-                        .frame(width: tw, height: h + up).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape)
+                        .frame(width: tw, height: h + up).scaleEffect(x: max(1, w / tw), anchor: .leading).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape)
                 }
             }
             .frame(width: w, height: h + up).offset(y: Self.head * k - up)
@@ -87,10 +87,10 @@ struct Backdrop: Seen {
             let up = id == .beca ? 28 * k : 0
             let tw = w > Scene.small || x0 != 0 ? 3400.0 : Scene.small
             let img = Backdrop.image(id, k, h + up, wide: tw == 3400)
-            let ox = x0.rounded(.down).clamped(0, max(0, tw - w))
+            let ox = x0.rounded(.down).clamped(0, max(0, tw - w)), s = max(1, w / tw)
             g.scoped { l in
                 l.clip(to: shape.path(in: CGRect(x: 0, y: top - up, width: w, height: h + up)))
-                l.draw(img, in: CGRect(x: -ox, y: top - up, width: tw, height: h + up))
+                l.draw(img, in: CGRect(x: -ox * s, y: top - up, width: tw * s, height: h + up))
             }
         }
     }
