@@ -79,6 +79,22 @@ struct Backdrop: Seen {
     }
     func v(_ c: [UInt32], _ s: CGSize) -> GraphicsContext.Shading { .linearGradient(Gradient(colors: c.map { Color(hex: $0) }), startPoint: .zero, endPoint: CGPoint(x: 0, y: s.height)) }
 
+    /// Vẽ hoạ tiết nền ngay trong khung vẽ động (DockLive), cùng một lần với viền (`rim`) và cảnh, để hai thứ luôn khớp nhau tuyệt đối — không còn vẽ riêng ở lớp tĩnh (DockBack) rồi lệch pha với viền.
+    @MainActor static func paint(_ g: inout GraphicsContext, id: ThemeID, k: Double, h: Double, w: Double, x0: Double, top: Double, shape: DockShape) {
+        switch id {
+        case .kinh, .kinhtrong, .suong, .muc: return     // các bản kính không có hoạ tiết nền, Scene/DockBack tự lo
+        default:
+            let up = id == .beca ? 28 * k : 0
+            let tw = w > Scene.small || x0 != 0 ? 3400.0 : Scene.small
+            let img = Backdrop.image(id, k, h + up, wide: tw == 3400)
+            let ox = x0.rounded(.down).clamped(0, max(0, tw - w))
+            g.scoped { l in
+                l.clip(to: shape.path(in: CGRect(x: 0, y: top - up, width: w, height: h + up)))
+                l.draw(img, in: CGRect(x: -ox, y: top - up, width: tw, height: h + up))
+            }
+        }
+    }
+
     var seen: some View {
         Canvas { g, s in paint(&g, s) }
     }

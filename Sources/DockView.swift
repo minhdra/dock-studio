@@ -44,7 +44,7 @@ struct DockLive: Seen {
             if scene || pets {
                 Canvas { g, _ in
                     _ = n
-                    if scene { g.scoped { l in l.translateBy(x: pad, y: y); Pen.framed(l, w, h, k) { Pen(g: $0, w: w, h: h, k: k, t: state.time, cursor: state.cursor * w, pull: state.pull, playing: playing, cars: cars, groups: groups, shape: shape, air: $1).draw(th) } } }
+                    if scene { g.scoped { l in l.translateBy(x: pad, y: y); Backdrop.paint(&l, id: th.id, k: k, h: h, w: w, x0: x0, top: Scene.head * k, shape: shape); Pen.framed(l, w, h, k) { Pen(g: $0, w: w, h: h, k: k, t: state.time, cursor: state.cursor * w, pull: state.pull, playing: playing, cars: cars, groups: groups, shape: shape, air: $1).draw(th) } } }
                     if pets { PetLayer.draws &+= 1; for a in p.actors { g.scoped { l in l.translateBy(x: pad - x0, y: 0); PetLayer.draw(l, a, p.scale(a, k)) } } }
                 }.frame(width: w + pad * 2, height: H).offset(x: x0 - pad)
             }
